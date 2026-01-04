@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Klauenpflege – Laufstall (PWA)</title>
+  <meta name="theme-color" content="#0b5fff" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon-192.png" />
+  <style>
+    :root{
+      --bg:#0b1220;
+      --card:#101a33;
+      --muted:#9fb0d0;
+      --txt:#f3f6ff;
+      --accent:#0b5fff;
+      --ok:#15c47e;
+      --bad:#ff4d4f;
+      --warn:#ffb020;
+      --line:#223055;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius:18px;
+    }
+    *{box-sizing:border-box; -webkit-tap-highlight-color: transparent;}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: radial-gradient(1200px 900px at 30% 10%, #182a59 0%, var(--bg) 55%);
+      color:var(--txt);
+    }
+    header{
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      padding: 14px 14px 10px;
+      background: rgba(11,18,32,.85);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(34,48,85,.8);
+    }
+    header .row{
+      display:flex; align-items:center; gap:12px;
+    }
+    .title{
+      font-weight:800; font-size: 18px; line-height:1.1;
+    }
+    .subtitle{color:var(--muted); font-size:13px; margin-top:3px;}
+    .pill{
+      margin-left:auto;
+      font-size:12px; color:var(--muted);
+      padding:6px 10px; border:1px solid rgba(159,176,208,.25);
+      border-radius:999px;
+      background: rgba(16,26,51,.55);
+    }
+    main{padding: 14px; padding-bottom: 110px;}
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      max-width: 980px;
+      margin: 0 auto;
+    }
+    .card{
+      background: rgba(16,26,51,.78);
+      border: 1px solid rgba(34,48,85,.85);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .card h2{
+      margin:0;
+      padding: 14px 14px 10px;
+      font-size: 16px;
+      border-bottom: 1px solid rgba(34,48,85,.8);
+    }
+    .content{padding: 14px;}
+    label{display:block; color:var(--muted); font-size: 12px; margin: 10px 0 6px;}
+    input, select, textarea{
+      width: 100%;
+      border-radius: 14px;
+      border: 1px solid rgba(159,176,208,.25);
+      background: rgba(9,14,26,.65);
+      color: var(--txt);
+      padding: 14px 14px;
+      font-size: 18px;
+      outline:none;
+    }
+    textarea{min-height:90px; resize: vertical;}
+    .row2{display:grid; grid-template-columns: 1fr 1fr; gap: 12px;}
+    .row3{display:grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px;}
+    .btn{
+      display:flex; align-items:center; justify-content:center;
+      border-radius: 18px;
+      padding: 16px 14px;
+      border: 1px solid rgba(159,176,208,.18);
+      background: rgba(9,14,26,.55);
+      color: var(--txt);
+      font-weight: 800;
+      font-size: 18px;
+      cursor:pointer;
+      user-select:none;
+    }
+    .btn:active{transform: scale(.99);}
+    .btn.primary{background: linear-gradient(180deg, #1d6dff, #0b5fff); border-color: rgba(255,255,255,.08);}
+    .btn.ok{background: rgba(21,196,126,.15); border-color: rgba(21,196,126,.35);}
+    .btn.bad{background: rgba(255,77,79,.14); border-color: rgba(255,77,79,.35);}
+    .btn.warn{background: rgba(255,176,32,.14); border-color: rgba(255,176,32,.35);}
+    .btn.small{padding: 12px 10px; font-size: 15px; border-radius: 14px;}
+    .seg{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .seg .btn.selected{outline: 3px solid rgba(11,95,255,.35);}
+    .hoof-grid{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .hoof{
+      border: 1px dashed rgba(159,176,208,.25);
+      border-radius: 16px;
+      padding: 12px;
+      background: rgba(9,14,26,.35);
+    }
+    .hoof .head{
+      display:flex; align-items:center; justify-content:space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .hoof .tag{font-weight: 900; letter-spacing:.3px; font-size:14px; color: var(--muted);}
+    .hoof .inline{display:grid; grid-template-columns: 1fr 1fr; gap: 10px;}
+    .kbd{
+      font-size: 12px; color: var(--muted);
+      line-height:1.35;
+      margin-top: 8px;
+    }
+    .table{
+      width:100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      overflow:hidden;
+      border-radius: 14px;
+      border: 1px solid rgba(159,176,208,.18);
+    }
+    .table th, .table td{
+      padding: 10px 10px;
+      border-bottom: 1px solid rgba(159,176,208,.12);
+      text-align:left;
+    }
+    .table th{color: var(--muted); font-weight: 800; background: rgba(9,14,26,.35);}
+    .badge{
+      display:inline-flex; align-items:center; gap:6px;
+      font-weight:800;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(159,176,208,.18);
+      background: rgba(9,14,26,.35);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .badge.ok{border-color: rgba(21,196,126,.35); background: rgba(21,196,126,.14); color:#bff2dd;}
+    .badge.bad{border-color: rgba(255,77,79,.35); background: rgba(255,77,79,.12); color:#ffd1d1;}
+    .badge.warn{border-color: rgba(255,176,32,.35); background: rgba(255,176,32,.12); color:#ffe3b0;}
+    .dock{
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      background: rgba(11,18,32,.88);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid rgba(34,48,85,.85);
+      padding: 10px 12px;
+      padding-bottom: calc(10px + env(safe-area-inset-bottom));
+    }
+    .dock .dock-grid{
+      display:grid;
+      grid-template-columns: 1fr 1fr 1fr 1fr;
+      gap: 10px;
+      max-width: 980px;
+      margin: 0 auto;
+    }
+    /* Right-hand bias: main actions pinned to the right columns */
+    .dock .dock-grid .btn:nth-child(3),
+    .dock .dock-grid .btn:nth-child(4){
+      background: rgba(11,95,255,.18);
+      border-color: rgba(11,95,255,.35);
+    }
+    .muted{color:var(--muted);}
+    .hide{display:none !important;}
+    @media (min-width: 900px){
+      .grid{grid-template-columns: 1.1fr .9fr;}
+      .hoof-grid{grid-template-columns: 1fr 1fr;}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="row">
+      <div>
+        <div class="title">Klauenpflege – Laufstall</div>
+        <div class="subtitle">Offline-PWA • Rechtshandbedienung • Ein Tier = eine Maske</div>
+      </div>
+      <div class="pill" id="syncState">offline bereit</div>
+    </div>
+  </header>
+
+  <main>
+    <div class="grid">
+      <section class="card">
+        <h2>1) Betrieb & Termin</h2>
+        <div class="content">
+          <label for="holding">🇱🇺 Betriebsnummer (6-stellig)</label>
+          <input id="holding" inputmode="numeric" placeholder="z.B. 012345" maxlength="6" />
+
+          <label for="farmName">Betriebsname (optional)</label>
+          <input id="farmName" placeholder="Name/Ort" />
+
+          <div class="row2">
+            <div>
+              <label for="visitDate">Datum</label>
+              <input id="visitDate" type="date" />
+            </div>
+            <div>
+              <label for="trimmer">Klauenpfleger (optional)</label>
+              <input id="trimmer" placeholder="Name" />
+            </div>
+          </div>
+
+          <div class="kbd">
+            Tipp Laufstall: Betrieb + Datum einmal setzen, dann Tier für Tier erfassen.
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>2) Schneller Überblick</h2>
+        <div class="content">
+          <div class="row2">
+            <div><span class="badge" id="countBadge">0 Einträge</span></div>
+            <div style="text-align:right"><span class="badge warn" id="luBadge">LU: prüfen</span></div>
+          </div>
+          <div style="height:12px"></div>
+          <canvas id="miniChart" height="160"></canvas>
+          <div class="kbd">
+            Mini-Grafik zeigt die häufigsten Befunde im aktuellen Betrieb (alle Termine).
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>3) Tier erfassen (große Touch-Flächen)</h2>
+        <div class="content">
+          <label for="animal">Tiernummer</label>
+          <input id="animal" inputmode="numeric" placeholder="Ohrmarke / Tiernr." />
+
+          <div class="row2">
+            <div>
+              <label>Lahmheit</label>
+              <div class="seg" id="lamenessSeg">
+                <div class="btn ok" data-val="Ja">JA</div>
+                <div class="btn bad" data-val="Nein">NEIN</div>
+              </div>
+            </div>
+            <div>
+              <label>Sonstiges</label>
+              <div class="seg" id="otherSeg">
+                <div class="btn warn" data-val="Ja">JA</div>
+                <div class="btn" data-val="Nein">NEIN</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="height:10px"></div>
+
+          <div class="hoof-grid">
+            <div class="hoof">
+              <div class="head"><div class="tag">VL</div><span class="badge" id="vlBadge">—</span></div>
+              <div class="inline">
+                <select id="vlPart">
+                  <option value="">Teil (AK/ZK/IK)</option>
+                  <option>AK</option><option>ZK</option><option>IK</option>
+                </select>
+                <select id="vlFind">
+                  <option value="">Befund</option>
+                </select>
+              </div>
+            </div>
+            <div class="hoof">
+              <div class="head"><div class="tag">VR</div><span class="badge" id="vrBadge">—</span></div>
+              <div class="inline">
+                <select id="vrPart">
+                  <option value="">Teil (AK/ZK/IK)</option>
+                  <option>AK</option><option>ZK</option><option>IK</option>
+                </select>
+                <select id="vrFind">
+                  <option value="">Befund</option>
+                </select>
+              </div>
+            </div>
+            <div class="hoof">
+              <div class="head"><div class="tag">HL</div><span class="badge" id="hlBadge">—</span></div>
+              <div class="inline">
+                <select id="hlPart">
+                  <option value="">Teil (AK/ZK/IK)</option>
+                  <option>AK</option><option>ZK</option><option>IK</option>
+                </select>
+                <select id="hlFind">
+                  <option value="">Befund</option>
+                </select>
+              </div>
+            </div>
+            <div class="hoof">
+              <div class="head"><div class="tag">HR</div><span class="badge" id="hrBadge">—</span></div>
+              <div class="inline">
+                <select id="hrPart">
+                  <option value="">Teil (AK/ZK/IK)</option>
+                  <option>AK</option><option>ZK</option><option>IK</option>
+                </select>
+                <select id="hrFind">
+                  <option value="">Befund</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <label for="note">Bemerkung (optional)</label>
+          <textarea id="note" placeholder="z.B. Klotz links, Verband, Tierarzt …"></textarea>
+
+          <div class="kbd">
+            Rechtshand-Modus: „Speichern & Nächstes Tier“ ist unten rechts. „Bericht“ ebenfalls rechts.
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>4) Bericht & Export</h2>
+        <div class="content">
+          <div class="row2">
+            <div>
+              <label>Zeitraum Start</label>
+              <input id="fromDate" type="date" />
+            </div>
+            <div>
+              <label>Zeitraum Ende</label>
+              <input id="toDate" type="date" />
+            </div>
+          </div>
+          <div style="height:10px"></div>
+          <div class="row2">
+            <div class="btn small" id="btnExportCSV">CSV exportieren</div>
+            <div class="btn small primary" id="btnExportPDF">PDF Bericht</div>
+          </div>
+          <div style="height:10px"></div>
+          <canvas id="reportChart" height="220"></canvas>
+          <div style="height:10px"></div>
+          <div id="recommendation" class="card" style="background: rgba(255,242,204,.10); border-color: rgba(255,242,204,.28);">
+            <div class="content">
+              <div style="font-weight:900; font-size:14px;">🧠 Handlungsempfehlung (automatisch)</div>
+              <div class="muted" id="recText" style="margin-top:8px; white-space:pre-line; font-size:14px;"></div>
+            </div>
+          </div>
+          <div style="height:10px"></div>
+          <div class="muted" style="font-size:12px;">
+            Hinweis: PDF wird direkt am Tablet erstellt (offline möglich). Für Druck: PDF öffnen → Drucken.
+          </div>
+        </div>
+      </section>
+
+      <section class="card" style="grid-column: 1 / -1;">
+        <h2>Letzte Einträge (aktueller Betrieb)</h2>
+        <div class="content">
+          <table class="table" id="tbl">
+            <thead>
+              <tr>
+                <th>Datum</th><th>Tier</th><th>Lahm</th><th>VL</th><th>VR</th><th>HL</th><th>HR</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="dock">
+    <div class="dock-grid">
+      <div class="btn small" id="btnClear">Leeren</div>
+      <div class="btn small" id="btnCopyPrev">Vorheriges kopieren</div>
+      <div class="btn small" id="btnSave">Speichern</div>
+      <div class="btn small primary" id="btnSaveNext">Speichern & nächstes Tier</div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="app.js"></script>
+
+<script>
+  let deferredPrompt = null;
+  const pill = document.getElementById("syncState");
+  function showInstall(){
+    if(document.getElementById("installBtn")) return;
+    const btn = document.createElement("div");
+    btn.id = "installBtn";
+    btn.textContent = "Installieren";
+    btn.style.marginLeft = "10px";
+    btn.style.padding = "6px 10px";
+    btn.style.border = "1px solid rgba(159,176,208,.25)";
+    btn.style.borderRadius = "999px";
+    btn.style.background = "rgba(16,26,51,.55)";
+    btn.style.color = "#9fb0d0";
+    btn.style.cursor = "pointer";
+    pill.parentElement.appendChild(btn);
+    btn.addEventListener("click", async ()=>{
+      if(!deferredPrompt){
+        alert("Installation: Browser-Menü → „Zum Startbildschirm hinzufügen“.");
+        return;
+      }
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      btn.remove();
+    });
+  }
+  window.addEventListener("beforeinstallprompt", (e)=>{
+    e.preventDefault();
+    deferredPrompt = e;
+    showInstall();
+  });
+</script>
+
+</body>
+</html>
